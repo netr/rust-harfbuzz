@@ -7,17 +7,18 @@
 // option. This file may not be copied, modified, or distributed
 // except according to those terms.
 
-fn build_harfbuzz() {
-    use std::env;
-    use std::path::PathBuf;
+use std::env;
+use std::path::PathBuf;
 
+fn build_harfbuzz() {
     let target = env::var("TARGET").unwrap();
+    let manifest_dir = PathBuf::from(env::var("CARGO_MANIFEST_DIR").unwrap());
 
     let mut cfg = cc::Build::new();
     cfg.cpp(true)
         .flag_if_supported("-std=c++11") // for unix
         .warnings(false)
-        .file("harfbuzz/src/harfbuzz.cc");
+        .file(manifest_dir.join("harfbuzz/src/harfbuzz.cc"));
 
     if !target.contains("windows") {
         cfg.define("HAVE_PTHREAD", "1");
@@ -35,13 +36,24 @@ fn build_harfbuzz() {
         cfg.flag("-Wa,-mbig-obj");
     }
 
-    cfg.compile("embedded_harfbuzz");
+    // Enable FreeType integration when the freetype feature is enabled
+    // This allows hb_ft_font_create_referenced() to work with bundled builds
+    if cfg!(feature = "freetype") {
+        cfg.define("HAVE_FREETYPE", "1");
 
-    let out_dir = PathBuf::from(env::var_os("CARGO_MANIFEST_DIR").unwrap());
+        // Get FreeType headers from freetype-sys via the Cargo links mechanism.
+        // freetype-sys has `links = "freetype"` and emits `cargo:include=` in its build.rs,
+        // which Cargo exposes to us as DEP_FREETYPE_INCLUDE.
+        if let Ok(freetype_include) = env::var("DEP_FREETYPE_INCLUDE") {
+            cfg.include(&freetype_include);
+        }
+    }
+
+    cfg.compile("embedded_harfbuzz");
 
     println!(
         "cargo:include={}",
-        out_dir.join("harfbuzz").join("src").display()
+        manifest_dir.join("harfbuzz").join("src").display()
     );
 }
 

@@ -37,6 +37,7 @@ optional = true
 features = ["Win32_Graphics_DirectWrite"]
 
 [dependencies.freetype-sys]
+path = "../freetype-sys"
 version = "0.23.0"
 optional = true
 
@@ -46,3 +47,6 @@ bundled = []
 coretext = ["dep:core-graphics", "dep:core-text", "dep:foreign-types"]
 directwrite = ["dep:windows"]
 freetype = ["dep:freetype-sys"]
+# When bundled and freetype are both enabled, we also need freetype-sys's bundled feature
+# so that freetype is compiled from source (not linked via pkg-config)
+bundled-freetype = ["bundled", "freetype", "freetype-sys/bundled"]

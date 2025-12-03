@@ -24,6 +24,8 @@ This crate provides a higher level API (than the
   only). (Enabled by default.)
 - `bundled` - Use the bundled copy of the HarfBuzz library rather than one
   installed on the system.
+- `bundled-freetype` - Bundle both HarfBuzz and FreeType from source. Useful
+  for cross-compilation or when system FreeType is not available.
 
 ## License
 

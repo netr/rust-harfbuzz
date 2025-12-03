@@ -1,6 +1,7 @@
 [workspace]
 resolver = "2"
-members = ["harfbuzz", "harfbuzz-sys", "harfbuzz-traits"]
+members = ["harfbuzz", "harfbuzz-sys", "harfbuzz-traits", "freetype-sys"]
+exclude = ["test-freetype"]
 
 [workspace.package]
 edition = "2021"

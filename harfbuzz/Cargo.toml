@@ -29,3 +29,5 @@ coretext = ["harfbuzz-sys/coretext"]
 directwrite = ["harfbuzz-sys/directwrite"]
 freetype = ["harfbuzz-sys/freetype"]
 std = []
+# Use this feature to bundle both harfbuzz and freetype from source
+bundled-freetype = ["harfbuzz-sys/bundled-freetype"]

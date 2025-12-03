@@ -26,5 +26,28 @@ git submodule update --init
 
 The `freetype` feature is enabled by default. If your system does not have
 FreeType or FreeType development packages, which is typically the case for
-Windows, you can either disable default features or enable the
-`freetype-sys/bundled` feature.
+Windows, you can either disable default features or use the `bundled-freetype`
+feature to compile FreeType from source along with HarfBuzz.
+
+### Using Bundled FreeType
+
+The `bundled-freetype` feature compiles both HarfBuzz and FreeType from source,
+which is useful for cross-compilation or when system libraries are not available:
+
+```toml
+[dependencies]
+harfbuzz = { version = "0.x", features = ["bundled-freetype"] }
+```
+
+Or with `harfbuzz-sys` directly:
+
+```toml
+[dependencies]
+harfbuzz-sys = { version = "0.x", features = ["bundled-freetype"] }
+```
+
+This feature:
+- Builds HarfBuzz from the vendored sources with FreeType integration enabled
+- Builds FreeType from the vendored `freetype-sys` sources (FreeType 2.13.2)
+- Enables `hb_ft_font_create_referenced()` and other FreeType-related HarfBuzz APIs
+- Requires a C/C++ compiler
